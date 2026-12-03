@@ -188,6 +188,16 @@ def alpha_correlation(output_dir: str,
             "visualizer requires at least one numeric metadata column to "
             "execute.")
 
+    # Give the diversity values a distinct label when exporting and plotting.
+    if alpha_diversity.name in metadata.columns:
+        base_name = f'{alpha_diversity.name} (alpha diversity)'
+        metric_name = base_name
+        suffix = 2
+        while metric_name in metadata.columns:
+            metric_name = f'{base_name} {suffix}'
+            suffix += 1
+        alpha_diversity = alpha_diversity.rename(metric_name)
+
     # save out metadata for download in viz
     alpha_diversity.index.name = 'id'
     alpha = qiime2.Metadata(alpha_diversity.to_frame())
