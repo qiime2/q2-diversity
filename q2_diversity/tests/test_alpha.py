@@ -162,6 +162,25 @@ class AlphaCorrelationTests(unittest.TestCase):
             self.assertTrue('"data":' in jsonp_content)
             self.assertFalse('filtered' in jsonp_content)
 
+    def test_matching_metadata_and_metric_names(self):
+        ids = pd.Index(['sample1', 'sample2', 'sample3'], name='id')
+        alpha_div = pd.Series([2.0, 4.0, 6.0], name='shannon', index=ids)
+        md = qiime2.Metadata(pd.DataFrame({
+            'shannon': [3.0, 2.0, 1.0],
+            'shannon (alpha diversity)': [8.0, 9.0, 2.0]
+        }, index=ids))
+
+        with tempfile.TemporaryDirectory() as output_dir:
+            alpha_correlation(output_dir, alpha_div, md, method='pearson')
+            values = qiime2.Metadata.load(
+                os.path.join(output_dir, 'metadata.tsv')).to_dataframe()
+            self.assertEqual(values['shannon'].tolist(), [3.0, 2.0, 1.0])
+            self.assertEqual(values['shannon (alpha diversity) 2'].tolist(),
+                             [2.0, 4.0, 6.0])
+            filepath = os.path.join(output_dir, 'column-shannon.jsonp')
+            with open(filepath) as fh:
+                self.assertIn('"testStat": "-1.0000"', fh.read())
+
     def test_bad_method(self):
         alpha_div = pd.Series([2.0, 4.0, 6.0], name='alpha-div',
                               index=['sample1', 'sample2', 'sample3'])
