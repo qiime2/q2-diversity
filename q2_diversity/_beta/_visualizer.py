@@ -388,6 +388,9 @@ def adonis(output_dir: str,
         metadata = metadata.filter_ids(retained)
         distance_matrix = distance_matrix.filter(retained)
 
+    if ignore_missing_samples:
+        print(f"Total samples: {len(dm_ids)}; dropped samples: {dropped}")
+
     # Run adonis
     results_fp = os.path.join(output_dir, 'adonis.tsv')
     with tempfile.TemporaryDirectory() as temp_dir_name:
@@ -403,7 +406,8 @@ def adonis(output_dir: str,
     results = pd.read_csv(results_fp, sep='\t')
     results = q2templates.df_to_html(results)
     index = os.path.join(TEMPLATES, 'adonis_assets', 'index.html')
-    q2templates.render(index, output_dir, context={'results': results, 'dropped': dropped})
+    q2templates.render(index, output_dir, context={'results': results, 'dropped': dropped,
+                            'total': len(dm_ids)})
 
 
 def _validate_metadata_is_superset(metadata_ids, other_ids):

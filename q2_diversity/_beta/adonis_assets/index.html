@@ -11,7 +11,7 @@
         <p>Download Adonis test results as tsv</p>
       </a>
       {% if dropped %}
-      <p>Samples excluded due to missing model metadata: {{ dropped }}.</p>
+      <p>Samples excluded due to missing model metadata: {{ dropped }} of {{ total }}.</p>
       {% endif %}
       {{ results }}
     </div>
