@@ -421,7 +421,7 @@ def alpha_rarefaction(output_dir: str, table: biom.Table, max_depth: int,
 
     index = os.path.join(TEMPLATES, 'alpha_rarefaction_assets', 'index.html')
     q2templates.render(index, output_dir,
-                       context={'metrics': list(metrics),
+                       context={'metrics': sorted(metrics),
                                 'filenames': [quote(f) for f in filenames],
                                 'columns': list(columns),
                                 'steps': steps,
