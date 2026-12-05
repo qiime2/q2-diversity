@@ -948,6 +948,7 @@ plugin.visualizers.register_function(
         'by': Str % Choices('terms', 'margin', 'onedf', 'null'),
         'permutations': Int % Range(2, None),
         'n_jobs': Threads,
+        'ignore_missing_samples': Bool,
     },
     input_descriptions={
         'distance_matrix': 'Matrix of distances between pairs of samples.'
@@ -972,7 +973,9 @@ plugin.visualizers.register_function(
               'significance of all terms.',
         'permutations': 'The number of permutations to be run when computing '
                         'p-values.',
-        'n_jobs': 'Number of parallel processes to run.'
+        'n_jobs': 'Number of parallel processes to run.',
+        'ignore_missing_samples': 'Exclude samples with missing values in '
+                                  'metadata columns used by the formula.'
     },
     name='adonis PERMANOVA test for beta group significance',
     description=('Determine whether groups of samples are significantly '

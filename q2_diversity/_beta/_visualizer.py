@@ -349,7 +349,8 @@ def adonis(output_dir: str,
            formula: str,
            permutations: int = 999,
            n_jobs: int = 1,
-           by: str = 'terms') -> None:
+           by: str = 'terms',
+           ignore_missing_samples: bool = False) -> None:
     if n_jobs == 0:
         n_jobs = get_available_cores()
 
@@ -364,13 +365,28 @@ def adonis(output_dir: str,
 
     # Validate formula
     terms = ModelDesc.from_formula(formula)
+    included_ids = set(dm_ids)
     for t in terms.rhs_termlist:
         for i in t.factors:
             column = metadata.get_column(i.name())
             if column.has_missing_values():
-                raise ValueError('adonis requires metadata columns with no '
-                                 'NaN values (missing values in column `%s`.)'
-                                 % (column.name, ))
+                if not ignore_missing_samples:
+                    raise ValueError(
+                        'adonis requires metadata columns with no '
+                        'NaN values (missing values in column `%s`.)'
+                        % (column.name, ))
+                included_ids.intersection_update(
+                    column.drop_missing_values().ids)
+
+    dropped = len(dm_ids) - len(included_ids)
+    if dropped:
+        if len(included_ids) < 2:
+            raise ValueError('At least two samples with complete metadata '
+                             'are required to run adonis.')
+        retained = [sample_id for sample_id in dm_ids
+                    if sample_id in included_ids]
+        metadata = metadata.filter_ids(retained)
+        distance_matrix = distance_matrix.filter(retained)
 
     # Run adonis
     results_fp = os.path.join(output_dir, 'adonis.tsv')
@@ -387,7 +403,7 @@ def adonis(output_dir: str,
     results = pd.read_csv(results_fp, sep='\t')
     results = q2templates.df_to_html(results)
     index = os.path.join(TEMPLATES, 'adonis_assets', 'index.html')
-    q2templates.render(index, output_dir, context={'results': results})
+    q2templates.render(index, output_dir, context={'results': results, 'dropped': dropped})
 
 
 def _validate_metadata_is_superset(metadata_ids, other_ids):

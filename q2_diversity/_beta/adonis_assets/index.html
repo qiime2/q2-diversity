@@ -10,6 +10,9 @@
       <a href="adonis.tsv">
         <p>Download Adonis test results as tsv</p>
       </a>
+      {% if dropped %}
+      <p>Samples excluded due to missing model metadata: {{ dropped }}.</p>
+      {% endif %}
       {{ results }}
     </div>
   </div>
