@@ -88,8 +88,7 @@ def alpha_group_significance(output_dir: str, alpha_diversity: pd.Series,
             names.append('%s (n=%d)' % (name, len(group)))
             groups.append(list(group[metric_name]))
 
-        escaped_column = quote(column)
-        escaped_column = escaped_column.replace('/', '%2F')
+        escaped_column = quote(column, safe='')
         filename = 'column-%s.jsonp' % escaped_column
         filenames.append(filename)
 
@@ -401,7 +400,7 @@ def alpha_rarefaction(output_dir: str, table: biom.Table, max_depth: int,
         else:
             merged = data.join(metadata_df, how='left')
             for column in columns:
-                column_name = quote(column)
+                column_name = quote(column, safe='')
                 reindexed_df, counts = _reindex_with_metadata(column,
                                                               columns,
                                                               merged)
