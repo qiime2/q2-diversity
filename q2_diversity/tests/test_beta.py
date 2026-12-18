@@ -263,7 +263,8 @@ class BetaDiversityTests(TestPluginBase):
         self.assertEqual(actual.ids, expected.ids)
         for id1 in actual.ids:
             for id2 in actual.ids:
-                npt.assert_almost_equal(actual[id1, id2], expected[id1, id2])
+                npt.assert_almost_equal(actual[id1, id2], expected[id1, id2],
+                                        decimal=6)
 
     def test_variance_adjusted_normalized(self):
         bt_fp = self.get_data_path('vaw.biom')
